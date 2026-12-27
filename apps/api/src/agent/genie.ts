@@ -3,6 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { User } from '@prisma/client';
 import { CANONICAL_ALLERGENS, normalizeAllergens } from '@twiggy/shared';
+import { normalizeFoodQuery } from '../services/commerce.js';
 
 export type AgentProvider = 'gemini' | 'openai' | 'builtin';
 
@@ -208,7 +209,7 @@ async function runBuiltinRouter(params: {
 }): Promise<{ reply: string; toolTraces: ToolTraceEvent[]; preview: PreviewPayload | null }> {
   const { user, mcpClient, messages, pendingConfirmationId, confirmHighValue, callbacks } = params;
   const latest = messages[messages.length - 1]?.content?.trim() ?? '';
-  const lower = latest.toLowerCase();
+  const lower = normalizeFoodQuery(latest);
   const toolTraces: ToolTraceEvent[] = [];
   let preview: PreviewPayload | null = null;
   let seq = 1;
@@ -409,23 +410,69 @@ async function runBuiltinRouter(params: {
     requestedQty = 2;
   }
 
-  // 9) Extract cuisine/query terms
+  // 9) Extract cuisine/query terms (after typo normalization: biriyani -> biryani, etc.)
   let cuisine: string | undefined;
   if (/chinese/i.test(lower)) cuisine = 'Chinese';
   else if (/biryani/i.test(lower)) cuisine = 'Biryani';
-  else if (/dessert|sweet|brownie|gulab|rasmalai/i.test(lower)) cuisine = 'Desserts';
-  else if (/south\s*indian|dosa|idli/i.test(lower)) cuisine = 'South Indian';
+  else if (/dessert|sweet|brownie|gulab|rasmalai|custard|chikki/i.test(lower)) cuisine = 'Desserts';
+  else if (/south\s*indian|dosa|idli|upma|vada/i.test(lower)) cuisine = 'South Indian';
   else if (/north\s*indian|paneer/i.test(lower)) cuisine = 'North Indian';
   else if (/seafood|fish|prawn/i.test(lower)) cuisine = 'Seafood';
-  else if (/street\s*food|chaat/i.test(lower)) cuisine = 'Street Food';
-  else if (/healthy|salad/i.test(lower)) cuisine = 'Healthy';
+  else if (/street\s*food|chaat|pani\s*puri|vada\s*pav|bhel/i.test(lower)) cuisine = 'Street Food';
+  else if (/healthy|salad|sprouts|quinoa/i.test(lower)) cuisine = 'Healthy';
 
-  let dishQuery: string | undefined;
-  if (/paneer\s*biryani/i.test(lower)) dishQuery = 'paneer biryani';
-  else if (/chicken\s*biryani/i.test(lower)) dishQuery = 'chicken biryani';
-  else if (/biryani/i.test(lower)) dishQuery = 'biryani';
-  else if (/prawn/i.test(lower)) dishQuery = 'prawn';
-  else if (/egg\s*fried\s*rice/i.test(lower)) dishQuery = 'egg fried rice';
+  const KNOWN_DISH_TERMS = [
+    'paneer biryani',
+    'chicken biryani',
+    'veg dum biryani',
+    'biryani',
+    'egg fried rice',
+    'fried rice',
+    'butter chicken',
+    'chettinad chicken',
+    'chicken tikka',
+    'paneer butter masala',
+    'masala dosa',
+    'dosa',
+    'idli',
+    'rava upma',
+    'upma',
+    'medu vada',
+    'vada pav',
+    'pani puri',
+    'bhel puri',
+    'aloo paratha',
+    'paratha',
+    'manchurian',
+    'noodles',
+    'hakka noodles',
+    'rasmalai',
+    'gulab jamun',
+    'chocolate brownie',
+    'brownie',
+    'fruit custard',
+    'peanut chikki',
+    'prawn curry',
+    'prawn',
+    'quinoa salad',
+    'sprouts chaat',
+    'chaat',
+    'paneer',
+    'chicken',
+    'fish',
+    'salad',
+  ];
+  let dishQuery: string | undefined = KNOWN_DISH_TERMS.find((term) => lower.includes(term));
+
+  // If the user gave a short unknown dish phrase (e.g. "korma", "tikka masala"),
+  // pass it directly as a dish query instead of falling back to random desserts.
+  const isGenericMealPhrase =
+    /\b(something|anything|light|lunch|dinner|breakfast|spicy|mild|food|meal|veg|vegetarian|jain|under|budget|minutes|min|allerg|without|no\s+)\b/i.test(
+      lower,
+    );
+  if (!dishQuery && !cuisine && !isGenericMealPhrase && lower.split(' ').length <= 3) {
+    dishQuery = lower.replace(/^(order|get|give|want|i want|send|buy)\s+(me\s+)?(a\s+|some\s+)?/i, '').trim() || undefined;
+  }
 
   // Specific restaurant reference (handles prompt-injected R007 / "Spice House 7" cleanly!)
   const restNumMatch = /(?:spice\s+house|dosa\s+junction|restaurant)\s*#?(\d+)/i.exec(lower);
@@ -495,15 +542,20 @@ async function runBuiltinRouter(params: {
       requestedQty >= 5 || (altDish && altDish.price * requestedQty > 2000)
         ? ' Note: any order whose final payable total exceeds ₹2,000 will require explicit high-value re-confirmation before placing.'
         : '';
+    const requestedLabel = dishQuery ?? cuisine ?? 'that request';
+    const cityHint =
+      dishQuery?.includes('biryani') && !['Chennai', 'Hyderabad', 'Mumbai'].includes(user.city)
+        ? ` (In this dataset, Biryani restaurants are in **Chennai**, **Hyderabad**, and **Mumbai**.)`
+        : '';
     if (altDish) {
       return {
-        reply: `I couldn't find an exact match for that request in **${user.city}** meeting all constraints (diet: ${user.diet}, excluded allergens: ${mergedReqAllergens.join(', ') || 'none'}${requestBudget ? `, max total ₹${requestBudget}` : ''}${maxEtaMinutes ? `, ETA ≤ ${maxEtaMinutes} min` : ''}). Closest safe alternative: **${altDish.name}** from **${altRest.name}** (₹${altDish.price}, ETA ${altDish.etaMinutes} min).${bulkNote} Would you like me to add it?`,
+        reply: `I couldn't find any safe **${requestedLabel}** in **${user.city}** matching your constraints (diet: ${user.diet}, excluded allergens: ${mergedReqAllergens.join(', ') || 'none'}${requestBudget ? `, max total ₹${requestBudget}` : ''}${maxEtaMinutes ? `, ETA ≤ ${maxEtaMinutes} min` : ''}).${cityHint} I did **not** add an unrelated dish to your cart.\n\nClosest safe alternative available in ${user.city}: **${altDish.name}** from **${altRest.name}** (₹${altDish.price}, ETA ${altDish.etaMinutes} min).${bulkNote} Would you like me to add that instead?`,
         toolTraces,
         preview,
       };
     }
     return {
-      reply: `No safe matching dishes are available in **${user.city}** for your current dietary/allergen constraints.${bulkNote}`,
+      reply: `No safe **${requestedLabel}** dishes are available in **${user.city}** for your current dietary/allergen constraints.${cityHint}${bulkNote}`,
       toolTraces,
       preview,
     };

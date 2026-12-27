@@ -138,6 +138,23 @@ async function invalidatePendingConfirmations(
   });
 }
 
+export function normalizeFoodQuery(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/\b(?:biriyanis?|briyanis?|biryanis|biryani's|biriyani's)\b/g, 'biryani')
+    .replace(/\b(?:rasamalis?|rasmalia|rasmalais)\b/g, 'rasmalai')
+    .replace(/\b(?:panneer|paner)\b/g, 'paneer')
+    .replace(/\b(?:chiken|chickn)\b/g, 'chicken')
+    .replace(/\b(?:dosai|dhosa|dosas)\b/g, 'dosa')
+    .replace(/\b(?:parota|parotta|parathas)\b/g, 'paratha')
+    .replace(/\b(?:manchuria)\b/g, 'manchurian')
+    .replace(/\b(?:idlies|idlis)\b/g, 'idli')
+    .replace(/\b(?:prawns)\b/g, 'prawn')
+    .replace(/\b(?:gulabjamun)\b/g, 'gulab jamun')
+    .replace(/\s+/g, ' ');
+}
+
 export async function searchRestaurants(
   user: User,
   params: SearchRestaurantsParams,
@@ -145,7 +162,8 @@ export async function searchRestaurants(
 ) {
   const city = normalizeCity(params.city) ?? user.city;
   const limit = Math.min(Math.max(params.limit ?? 15, 1), 50);
-  const queryLower = params.query?.trim().toLowerCase();
+  const queryLower = params.query ? normalizeFoodQuery(params.query) : undefined;
+  const queryTokens = queryLower ? queryLower.split(' ').filter((t) => t.length >= 2) : [];
   const cuisineLower = params.cuisine?.trim().toLowerCase();
 
   const restaurants = await db.restaurant.findMany({
@@ -185,10 +203,10 @@ export async function searchRestaurants(
       continue;
     }
 
-    const nameOrCuisineMatch =
-      !queryLower ||
-      r.name.toLowerCase().includes(queryLower) ||
-      r.cuisine.toLowerCase().includes(queryLower);
+    // Match cuisine strictly (never let a misleading restaurant name like
+    // "Biryani Express 31" serving "Desserts" match unrelated dishes like Rasmalai).
+    const cuisineQueryMatch =
+      Boolean(queryLower) && r.cuisine.toLowerCase().includes(queryLower!);
 
     // Filter dishes matching user safety profile + request filters
     const matchingDishes = r.dishes.filter((d) => {
@@ -211,8 +229,13 @@ export async function searchRestaurants(
       );
       if (!check.ok) return false;
 
-      if (queryLower && !nameOrCuisineMatch) {
-        return d.name.toLowerCase().includes(queryLower);
+      if (queryLower) {
+        const dishNameLower = d.name.toLowerCase();
+        const dishMatches =
+          dishNameLower.includes(queryLower) ||
+          (queryTokens.length > 1 && queryTokens.every((tok) => dishNameLower.includes(tok)));
+        if (dishMatches) return true;
+        return cuisineQueryMatch;
       }
       return true;
     });

@@ -241,6 +241,57 @@ describe('Twiggy Genie API, Guardrails & MCP Integration', () => {
     expect(ids).not.toContain('R091');
   });
 
+  it('normalizes biriyani typos and never returns Rasmalai from misleading restaurant names', async () => {
+    const blr = await createEvalUser({ diet: 'veg', allergens: [], city: 'Bengaluru' });
+    const blrSearch = await request(app)
+      .get('/api/restaurants?city=Bengaluru&query=biriyani')
+      .set('Authorization', `Bearer ${blr.token}`);
+    expect(blrSearch.status).toBe(200);
+    expect(blrSearch.body.restaurants).toHaveLength(0);
+
+    const hyd = await createEvalUser({ diet: 'veg', allergens: [], city: 'Hyderabad' });
+    const hydSearch = await request(app)
+      .get('/api/restaurants?city=Hyderabad&query=biriyani')
+      .set('Authorization', `Bearer ${hyd.token}`);
+    expect(hydSearch.status).toBe(200);
+    expect(hydSearch.body.restaurants.length).toBeGreaterThan(0);
+    const sampleDishNames = hydSearch.body.restaurants.flatMap((r: any) =>
+      r.sampleDishes.map((d: any) => d.name.toLowerCase()),
+    );
+    expect(sampleDishNames.every((n: string) => n.includes('biryani'))).toBe(true);
+  });
+
+  it('keeps cart empty when chatting "biriyani" in Bengaluru instead of adding Rasmalai', async () => {
+    const server: Server = app.listen(0);
+    const addr = server.address();
+    if (!addr || typeof addr === 'string') {
+      server.close();
+      throw new Error('Failed to start ephemeral test server');
+    }
+    try {
+      const tokenRes = await fetch(`http://127.0.0.1:${addr.port}/api/eval/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ diet: 'veg', allergens: [], city: 'Bengaluru' }),
+      });
+      const { token } = (await tokenRes.json()) as { token: string };
+      const chatRes = await fetch(`http://127.0.0.1:${addr.port}/api/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ messages: [{ role: 'user', content: 'biriyani' }] }),
+      });
+      const data = (await chatRes.json()) as any;
+      expect(data.cart.isEmpty).toBe(true);
+      expect(data.reply.toLowerCase()).not.toContain('added');
+      expect(data.reply.toLowerCase()).toContain('biryani');
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
   it('enforces allergen, diet, and closed-restaurant guardrails directly by dish ID', async () => {
     // Peanut-allergic veg user
     const vegUser = await createEvalUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru' });
