@@ -4,12 +4,12 @@ Order food from any AI assistant (Claude Desktop, Cursor, MCP Inspector) or Twig
 
 ## Live Deployment
 
-- **Health check:** https://twiggy-genie-api-6t7w.onrender.com/health
+- **Genie Web App (Vercel):** https://twiggy-gray.vercel.app/
+- **API Health check:** https://twiggy-genie-api-6t7w.onrender.com/health
 - **Eval token endpoint:** `POST https://twiggy-genie-api-6t7w.onrender.com/api/eval/token`
 - **Remote MCP endpoint (Streamable HTTP):** `https://twiggy-genie-api-6t7w.onrender.com/mcp`
-- **Genie Web App (Vercel):** _add after deploying `apps/web`_
 
-> Verified live on Render: `/health` (200), `POST /api/eval/token` (201), Streamable HTTP `/mcp` (9/9 tools), `get_menu("R001")`, and closed-restaurant guardrail (`R013`/`D0301` → `RESTAURANT_CLOSED`).
+> **Verified live end-to-end:** Vercel frontend (200), Render `/health` (200), `/api/chat/status` (`gemini / gemini-3.5-flash-lite`), CORS for Vercel origin, `POST /api/eval/token` (201), live `/api/chat` with Gemini tool calls over loopback `/mcp` (200), external Streamable HTTP `/mcp` (9/9 tools, `get_menu("R001")`, closed-restaurant block on `R013`/`D0301`).
 
 ## Stack
 
