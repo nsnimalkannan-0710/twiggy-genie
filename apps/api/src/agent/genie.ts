@@ -74,7 +74,7 @@ export interface AgentRunResult {
 
 export function detectAgentProvider(): { provider: AgentProvider; model: string } {
   if (process.env.GEMINI_API_KEY?.trim()) {
-    return { provider: 'gemini', model: process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash' };
+    return { provider: 'gemini', model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite' };
   }
   if (process.env.OPENAI_API_KEY?.trim()) {
     return { provider: 'openai', model: process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini' };
@@ -727,17 +727,38 @@ async function runGeminiAgent(params: {
   let seq = 1;
 
   for (let step = 0; step < 6; step++) {
-    const response = await ai.models.generateContent({
-      model,
-      contents: contents as any,
-      config: {
-        systemInstruction: buildSystemPrompt(user, userConfirmed),
-        tools: [{ functionDeclarations: declarations }],
-        toolConfig: {
-          functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO },
-        },
-      },
-    });
+    let response: Awaited<ReturnType<typeof ai.models.generateContent>> | undefined;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        response = await ai.models.generateContent({
+          model,
+          contents: contents as any,
+          config: {
+            systemInstruction: buildSystemPrompt(user, userConfirmed),
+            tools: [{ functionDeclarations: declarations }],
+            toolConfig: {
+              functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO },
+            },
+          },
+        });
+        break;
+      } catch (err: any) {
+        const msg = String(err?.message ?? '');
+        const isRateLimit = err?.status === 429 || msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED');
+        if (isRateLimit && attempt < 3) {
+          const retryMatch = /retry\s+in\s+([\d.]+)s/i.exec(msg);
+          const waitMs = retryMatch
+            ? Math.min(65_000, Math.ceil(Number(retryMatch[1]) * 1000) + 1500)
+            : (attempt + 1) * 12_000;
+          await new Promise((r) => setTimeout(r, waitMs));
+          continue;
+        }
+        throw err;
+      }
+    }
+    if (!response) {
+      throw new Error('Gemini API returned no response after retries.');
+    }
 
     inputTokens += response.usageMetadata?.promptTokenCount ?? 0;
     outputTokens += response.usageMetadata?.candidatesTokenCount ?? 0;
