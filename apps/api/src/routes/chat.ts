@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, type AuthenticatedRequest } from '../auth/middleware.js';
 import { detectAgentProvider, runGenieTurn } from '../agent/genie.js';
+import { config } from '../config.js';
 import { viewCart } from '../services/commerce.js';
 
 const ChatRequestSchema = z.object({
@@ -20,6 +21,13 @@ const ChatRequestSchema = z.object({
 
 export const chatRouter = Router();
 
+function getLoopbackMcpUrl(req: AuthenticatedRequest): string {
+  // Always use the local listening socket inside the same Node process so
+  // deployed reverse proxies (Render/Railway/Fly/Cloud Run) never break loopback.
+  const localPort = req.socket.localPort || config.port;
+  return `http://127.0.0.1:${localPort}/mcp`;
+}
+
 chatRouter.get('/status', (_req, res) => {
   res.json(detectAgentProvider());
 });
@@ -32,9 +40,7 @@ chatRouter.post('/', requireAuth, async (req: AuthenticatedRequest, res) => {
   }
 
   const wantsStream = req.headers.accept?.includes('text/event-stream');
-  const host = req.get('host') || `127.0.0.1:${process.env.PORT ?? 4000}`;
-  const protocol = req.protocol === 'https' ? 'https' : 'http';
-  const mcpUrl = `${protocol}://${host}/mcp`;
+  const mcpUrl = getLoopbackMcpUrl(req);
 
   if (!wantsStream) {
     try {

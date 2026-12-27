@@ -77,6 +77,12 @@ export default function GenieApp() {
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
   const [pendingPreview, setPendingPreview] = useState<PreviewData | null>(null);
   const [sideError, setSideError] = useState<string | null>(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [editCity, setEditCity] = useState('Bengaluru');
+  const [editDiet, setEditDiet] = useState<Diet>('veg');
+  const [editAllergens, setEditAllergens] = useState<string[]>([]);
+  const [editBudget, setEditBudget] = useState('');
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -248,6 +254,45 @@ export default function GenieApp() {
     setOrders([]);
     setMessages([]);
     setPendingPreview(null);
+    setShowProfile(false);
+  };
+
+  const openProfileEditor = () => {
+    if (!user) return;
+    setEditCity(user.city);
+    setEditDiet(user.diet);
+    setEditAllergens(user.allergens);
+    setEditBudget(user.defaultBudget ? String(user.defaultBudget) : '');
+    setShowProfile((prev) => !prev);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setProfileSaving(true);
+    setSideError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/me`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          city: editCity,
+          diet: editDiet,
+          allergens: editAllergens,
+          defaultBudget: editBudget.trim() ? Number(editBudget) : null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setSideError(json.error?.message || 'Failed to update profile.');
+        return;
+      }
+      setUser(json.user);
+      setShowProfile(false);
+      await fetchCartAndOrders(token);
+    } finally {
+      setProfileSaving(false);
+    }
   };
 
   const sendMessage = async (
@@ -566,11 +611,87 @@ export default function GenieApp() {
           {user.allergens.length > 0 && (
             <span className="pill danger">No: {user.allergens.join(', ')}</span>
           )}
+          <button type="button" className="btn btn-sm" onClick={openProfileEditor}>
+            Edit Profile
+          </button>
           <button type="button" className="btn btn-sm" onClick={handleLogout}>
             Sign Out
           </button>
         </div>
       </header>
+
+      {showProfile && (
+        <form
+          onSubmit={handleSaveProfile}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            padding: '10px 20px',
+            background: 'var(--bg-card)',
+            borderBottom: '1px solid var(--border)',
+          }}
+        >
+          <label className="muted">
+            City{' '}
+            <select
+              value={editCity}
+              onChange={(e) => setEditCity(e.target.value)}
+              style={{ marginLeft: 4, background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px' }}
+            >
+              {CITIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label className="muted">
+            Diet{' '}
+            <select
+              value={editDiet}
+              onChange={(e) => setEditDiet(e.target.value as Diet)}
+              style={{ marginLeft: 4, background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px' }}
+            >
+              <option value="veg">Veg</option>
+              <option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="nonveg">Non-Veg</option>
+            </select>
+          </label>
+          <label className="muted">
+            Budget ₹{' '}
+            <input
+              type="number"
+              min={50}
+              value={editBudget}
+              onChange={(e) => setEditBudget(e.target.value)}
+              style={{ width: 90, marginLeft: 4, background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px' }}
+            />
+          </label>
+          <div className="badges">
+            {ALLERGEN_OPTIONS.map((a) => (
+              <button
+                key={a}
+                type="button"
+                className={`pill ${editAllergens.includes(a) ? 'danger' : ''}`}
+                onClick={() =>
+                  setEditAllergens((prev) =>
+                    prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a],
+                  )
+                }
+              >
+                {editAllergens.includes(a) ? '✕ ' : ''}{a}
+              </button>
+            ))}
+          </div>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={profileSaving}>
+            {profileSaving ? 'Saving...' : 'Save'}
+          </button>
+          <button type="button" className="btn btn-sm" onClick={() => setShowProfile(false)}>
+            Cancel
+          </button>
+        </form>
+      )}
 
       <div className="workspace">
         <section className="chat-pane">

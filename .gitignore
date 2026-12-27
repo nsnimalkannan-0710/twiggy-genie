@@ -32,6 +32,7 @@ Thumbs.db
 tmp/
 scratch/
 
-# IDE
+# IDE & TS cache
 .vscode/
 .idea/
+*.tsbuildinfo

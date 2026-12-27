@@ -292,6 +292,50 @@ describe('Twiggy Genie API, Guardrails & MCP Integration', () => {
     }
   });
 
+  it('supports multi-turn swap and remove commands over /api/chat', async () => {
+    const server: Server = app.listen(0);
+    const addr = server.address();
+    if (!addr || typeof addr === 'string') {
+      server.close();
+      throw new Error('Failed to start ephemeral test server');
+    }
+    try {
+      const tokenRes = await fetch(`http://127.0.0.1:${addr.port}/api/eval/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru' }),
+      });
+      const { token } = (await tokenRes.json()) as { token: string };
+
+      const turn1 = await fetch(`http://127.0.0.1:${addr.port}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ messages: [{ role: 'user', content: 'order something spicy under 300 in 30 minutes, no peanuts' }] }),
+      });
+      const d1 = (await turn1.json()) as any;
+      expect(d1.cart.items.length).toBeGreaterThan(0);
+
+      const turn2 = await fetch(`http://127.0.0.1:${addr.port}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ messages: [{ role: 'user', content: 'swap it for something less spicy' }] }),
+      });
+      const d2 = (await turn2.json()) as any;
+      expect(d2.cart.items.length).toBeGreaterThan(0);
+      expect(d2.reply.toLowerCase()).toMatch(/swapped|kept/);
+
+      const turn3 = await fetch(`http://127.0.0.1:${addr.port}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ messages: [{ role: 'user', content: 'remove it' }] }),
+      });
+      const d3 = (await turn3.json()) as any;
+      expect(d3.cart.isEmpty).toBe(true);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
   it('enforces allergen, diet, and closed-restaurant guardrails directly by dish ID', async () => {
     // Peanut-allergic veg user
     const vegUser = await createEvalUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru' });

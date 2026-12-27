@@ -1,10 +1,16 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Server } from 'node:http';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+
+// Load env from repo root and apps/api/.env so GEMINI_API_KEY / OPENAI_API_KEY are always picked up
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../apps/api/.env') });
+
 import { createApp } from '../apps/api/src/app.js';
 import { prisma } from '../apps/api/src/db.js';
 import { detectAgentProvider } from '../apps/api/src/agent/genie.js';
@@ -42,7 +48,6 @@ interface IntentEvalResult {
   replySnippet: string;
 }
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const intentsPath = path.resolve(__dirname, '../data/twiggy_genie_v1/intents.json');
 const reportPath = path.resolve(__dirname, './latest-report.json');
 

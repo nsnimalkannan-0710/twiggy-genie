@@ -120,6 +120,23 @@ Executed by `npx tsx evals/run-evals.ts` (full output saved to [evals/latest-rep
 
 ---
 
+## Deployment (Render + Vercel)
+
+1. **API & MCP Server (`@twiggy/api`) on Render** (one-click via [render.yaml](./render.yaml) + [Dockerfile](./Dockerfile)):
+   - Connect `nsnimalkannan-0710/twiggy-genie` in Render → **New Blueprint** (reads `render.yaml`).
+   - Add `GEMINI_API_KEY` (or `OPENAI_API_KEY`) in Render Environment Variables.
+   - Your public URLs become:
+     - Health: `https://<your-render-service>.onrender.com/health`
+     - Eval token: `https://<your-render-service>.onrender.com/api/eval/token`
+     - MCP endpoint: `https://<your-render-service>.onrender.com/mcp`
+   - *(For durable persistence across container restarts, attach a managed Postgres database, set `provider = "postgresql"` in `apps/api/prisma/schema.prisma`, and set `DATABASE_URL`.)*
+2. **Genie Web App (`apps/web`) on Vercel**:
+   - Import `nsnimalkannan-0710/twiggy-genie` with **Root Directory:** `apps/web`.
+   - Set environment variable `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com`.
+   - Deploy and set `CORS_ORIGIN=https://<your-vercel-app>.vercel.app` on Render.
+
+---
+
 ## Documentation
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System diagram, data model, policy gate, confirmation-ID limitations, and walkthrough answers

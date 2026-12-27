@@ -365,6 +365,60 @@ async function runBuiltinRouter(params: {
     };
   }
 
+  // 5b) Multi-turn edit: "swap ... for something less spicy / milder" or "remove ..."
+  if (/\b(swap|replace)\b/i.test(lower)) {
+    const cart = await callTool('view_cart', {});
+    if (cart.data?.isEmpty || !cart.data?.items?.length) {
+      return {
+        reply: 'Your cart is empty — tell me what dish you would like to order first.',
+        toolTraces,
+        preview,
+      };
+    }
+    const target = cart.data.items[cart.data.items.length - 1];
+    const wantsMilder = /\b(less\s+spicy|mild|milder|light|lighter)\b/i.test(lower);
+    const maxSpice = wantsMilder ? Math.max(0, (target.spiceLevel ?? 2) - 1) : undefined;
+    const altSearch = await callTool('search_restaurants', {
+      ...(maxSpice !== undefined ? { maxSpiceLevel: maxSpice } : {}),
+      limit: 5,
+    });
+    const candidates = (altSearch.data?.restaurants ?? [])
+      .flatMap((r: any) => (r.sampleDishes ?? []).map((d: any) => ({ r, d })))
+      .filter(({ d }: any) => d.id !== target.dishId);
+    if (candidates.length === 0) {
+      return {
+        reply: `I couldn't find a safe swap matching that preference right now. Kept **${target.name}** in your cart.`,
+        toolTraces,
+        preview,
+      };
+    }
+    const { r: altRest, d: altDish } = candidates[0];
+    await callTool('add_to_cart', {
+      dishId: altDish.id,
+      quantity: target.quantity,
+      replaceCart: true,
+    });
+    const prev = await callTool('preview_order', {});
+    if (!prev.isError) {
+      return {
+        reply: `Swapped **${target.name}** for **${target.quantity}× ${altDish.name}** from **${altRest.name}** (spice ${altDish.spiceLevel}/5).\nTotal: **₹${prev.data.pricing.total}** (ETA ${prev.data.etaMinutes} min). Reply **"yes"** to place this order.`,
+        toolTraces,
+        preview,
+      };
+    }
+    return { reply: prev.data?.error?.message ?? 'Updated cart — please review before ordering.', toolTraces, preview };
+  }
+
+  if (/^(remove|delete|clear)(\s+(it|that|cart|the\s+item))?$/i.test(lower)) {
+    const cart = await callTool('view_cart', {});
+    if (cart.data?.isEmpty || !cart.data?.items?.length) {
+      return { reply: 'Your cart is already empty.', toolTraces, preview };
+    }
+    const target = cart.data.items[cart.data.items.length - 1];
+    await callTool('update_cart_item', { dishId: target.dishId, quantity: 0 });
+    return { reply: `Removed **${target.name}** from your cart. What would you like instead?`, toolTraces, preview };
+  }
+
   // 6) Vague / ambiguous request -> ask ONE clarifying question
   if (/^(something\s+nice|anything|surprise\s+me|food|hungry|dinner|lunch|order\s+food)$/i.test(lower)) {
     return {
