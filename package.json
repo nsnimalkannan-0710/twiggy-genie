@@ -7,13 +7,16 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/api",
+    "build": "npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/api && npm run build --workspace=@twiggy/web",
     "build:shared": "npm run build --workspace=@twiggy/shared",
     "build:api": "npm run build --workspace=@twiggy/api",
+    "build:web": "npm run build --workspace=@twiggy/web",
     "db:push": "npm run db:push --workspace=@twiggy/api",
     "db:seed": "npm run db:seed --workspace=@twiggy/api",
     "dev:api": "npm run dev --workspace=@twiggy/api",
+    "dev:web": "npm run dev --workspace=@twiggy/web",
     "test:api": "npm run test --workspace=@twiggy/api",
+    "eval": "tsx evals/run-evals.ts",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "engines": {

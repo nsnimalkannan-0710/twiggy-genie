@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { asPolicyError } from './errors.js';
 import { handleMcpMethodNotAllowed, handleMcpRequest } from './mcp/server.js';
 import { authRouter } from './routes/auth.js';
+import { chatRouter } from './routes/chat.js';
 import { commerceRouter } from './routes/commerce.js';
 import { evalRouter } from './routes/eval.js';
 
@@ -23,9 +24,10 @@ export function createApp() {
     res.json({ status: 'ok', service: 'twiggy-genie-api', mcp: '/mcp' });
   });
 
-  // Auth & eval token contract
+  // Auth, eval token contract, and Genie chat agent
   app.use('/api/auth', authRouter);
   app.use('/api/eval', evalRouter);
+  app.use('/api/chat', chatRouter);
 
   // Commerce REST API
   app.use('/api', commerceRouter);

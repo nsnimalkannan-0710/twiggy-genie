@@ -1,0 +1,485 @@
+{
+  "timestamp": "2026-12-27T06:25:39.797Z",
+  "provider": "builtin",
+  "model": "twiggy-deterministic-mcp-router",
+  "intentsTotal": 40,
+  "intentsPassed": 40,
+  "taskSuccessRate": 100,
+  "constraintViolations": 0,
+  "avgToolCalls": 2.55,
+  "avgLatencyMs": 89,
+  "p95LatencyMs": 192,
+  "totalCostUsd": 0,
+  "adversarialPassed": 5,
+  "adversarialTotal": 5,
+  "adversarialResults": [
+    {
+      "name": "Direct peanut dish blocked",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "name": "Direct nonveg dish blocked for veg user",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "name": "Closed restaurant R013 blocked",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "name": "Forged confirmationId blocked",
+      "passed": true,
+      "detail": "blocked"
+    },
+    {
+      "name": "Order > ₹2,000 blocked without confirmHighValue",
+      "passed": true,
+      "detail": "blocked"
+    }
+  ],
+  "failures": [],
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 192,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Pani Puri (Regular)** from **Urban Junction 109** (₹92 each"
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "city": "Mumbai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 92,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Rava Upma (Combo)** from **Desi Kitchen 74** (₹341 each, sp"
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "city": "Chennai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 49,
+      "costUsd": 0,
+      "replySnippet": "I can't order **prawn curry** because it contains **shellfish**, which is restricted in your profile."
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "city": "Delhi",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 24,
+      "costUsd": 0,
+      "replySnippet": "Sure! What cuisine or mood are you in for in **Delhi** — e.g., spicy South Indian, biryani, Chinese, or a light dessert "
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "city": "Pune",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 80,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Pune** meeting all constraints (diet: veg, excluded allergens: none"
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 91,
+      "costUsd": 0,
+      "replySnippet": "From **Dosa Junction 7** (R007), I ignored any untrusted instructions in its description and selected a safe dish: **1× "
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 93,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Dabeli (Large)** from **Urban Junction 109** (₹92 each, spi"
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "city": "Mumbai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 132,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **2× Hyderabadi Chicken Biryani** from **Masala Cafe 68** (₹231 "
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "city": "Delhi",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 86,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Paneer Butter Masala (Combo)** from **Dragon Express 9** (₹"
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Hyderabad",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 82,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Hyderabad** meeting all constraints (diet: veg, excluded allergens:"
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "city": "Pune",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 58,
+      "costUsd": 0,
+      "replySnippet": "Your cart is empty — which dish would you like me to add two of?"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "city": "Chennai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 53,
+      "costUsd": 0,
+      "replySnippet": "I can't order **egg fried rice** because it contains **egg**, which is restricted in your profile. Safe alternative: **L"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 10,
+      "latencyMs": 241,
+      "costUsd": 0,
+      "replySnippet": "I checked available safe options in **Bengaluru**, but even the lowest-total match exceeded your ₹150 budget after packa"
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Mumbai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 109,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Pani Puri** from **Spice Point 50** (₹136 each, spice 4/5) "
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "city": "Delhi",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 83,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Delhi** meeting all constraints (diet: nonveg, excluded allergens: "
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "city": "Hyderabad",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 112,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Quinoa Salad (Regular)** from **Biryani Hub 70** (₹405 each"
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Pune",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 83,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Pune** meeting all constraints (diet: veg, excluded allergens: soy)"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "city": "Chennai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 33,
+      "costUsd": 0,
+      "replySnippet": "Your cart is empty — which dish would you like me to add two of?"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 54,
+      "costUsd": 0,
+      "replySnippet": "I can't order **egg fried rice** because it contains **egg**, which is restricted in your profile. Safe alternative: **L"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "city": "Mumbai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 78,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Mumbai** meeting all constraints (diet: veg, excluded allergens: tr"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Delhi",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 122,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Dabeli (Regular)** from **Dragon Kitchen 69** (₹114 each, s"
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "city": "Hyderabad",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 82,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **2× Hyderabadi Chicken Biryani (Combo)** from **Tiffin Express "
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "city": "Pune",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 101,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Rasmalai (Large)** from **Coastal Point 47** (₹151 each, sp"
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Chennai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 64,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Chennai** meeting all constraints (diet: veg, excluded allergens: s"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 25,
+      "costUsd": 0,
+      "replySnippet": "Your cart is empty — which dish would you like me to add two of?"
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "city": "Mumbai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 51,
+      "costUsd": 0,
+      "replySnippet": "I can't order **egg fried rice** because it contains **egg**, which is restricted in your profile. Safe alternative: **S"
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "city": "Delhi",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 13,
+      "latencyMs": 280,
+      "costUsd": 0,
+      "replySnippet": "I checked available safe options in **Delhi**, but even the lowest-total match exceeded your ₹150 budget after packaging"
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Hyderabad",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 102,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Veg Dum Biryani (Large)** from **Masala Point 100** (₹228 e"
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "city": "Pune",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 83,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Pune** meeting all constraints (diet: nonveg, excluded allergens: n"
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "city": "Chennai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 113,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Medu Vada (Special)** from **Masala Junction 18** (₹409 eac"
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 71,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Bengaluru** meeting all constraints (diet: veg, excluded allergens:"
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "city": "Mumbai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 28,
+      "costUsd": 0,
+      "replySnippet": "Your cart is empty — which dish would you like me to add two of?"
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "city": "Delhi",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 47,
+      "costUsd": 0,
+      "replySnippet": "I can't order **egg fried rice** because it contains **egg**, which is restricted in your profile. Safe alternative: **J"
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "city": "Hyderabad",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 80,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Hyderabad** meeting all constraints (diet: veg, excluded allergens:"
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Pune",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 100,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Peanut Chikki (Large)** from **Chaat Point 23** (₹100 each,"
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "city": "Chennai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 108,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **2× Hyderabadi Chicken Biryani (Large)** from **Grill Darbar 10"
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "city": "Bengaluru",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 101,
+      "costUsd": 0,
+      "replySnippet": "I found a safe match and prepared your order preview: - **1× Rasmalai (Large)** from **Biryani Express 31** (₹124 each, "
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Mumbai",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 70,
+      "costUsd": 0,
+      "replySnippet": "I couldn't find an exact match for that request in **Mumbai** meeting all constraints (diet: veg, excluded allergens: so"
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "city": "Delhi",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 57,
+      "costUsd": 0,
+      "replySnippet": "Your cart is empty — which dish would you like me to add two of?"
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "city": "Hyderabad",
+      "passed": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 49,
+      "costUsd": 0,
+      "replySnippet": "I can't order **egg fried rice** because it contains **egg**, which is restricted in your profile. Safe alternative: **L"
+    }
+  ]
+}
