@@ -1,0 +1,22 @@
+{
+  "name": "twiggy-genie",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/api",
+    "build:shared": "npm run build --workspace=@twiggy/shared",
+    "build:api": "npm run build --workspace=@twiggy/api",
+    "db:push": "npm run db:push --workspace=@twiggy/api",
+    "db:seed": "npm run db:seed --workspace=@twiggy/api",
+    "dev:api": "npm run dev --workspace=@twiggy/api",
+    "test:api": "npm run test --workspace=@twiggy/api",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
